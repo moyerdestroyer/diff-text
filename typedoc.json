@@ -1,0 +1,8 @@
+{
+	"$schema": "https://typedoc.org/schema.json",
+	"entryPoints": ["src/index.ts", "src/react.ts", "src/stimulus.ts"],
+	"out": "docs",
+	"plugin": ["typedoc-plugin-markdown"],
+	"theme": "markdown",
+	"readme": "none"
+}

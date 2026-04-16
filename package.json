@@ -1,0 +1,106 @@
+{
+	"name": "diff-text",
+	"version": "0.1.0",
+	"description": "Compare HTML source against plain text and highlight the differences",
+	"type": "module",
+	"main": "./dist/diff-text.cjs",
+	"module": "./dist/diff-text.js",
+	"browser": "./dist/diff-text.iife.js",
+	"types": "./dist/diff-text.d.ts",
+	"jsdelivr": "./dist/diff-text.iife.js",
+	"unpkg": "./dist/diff-text.iife.js",
+	"exports": {
+		".": {
+			"import": {
+				"types": "./dist/diff-text.d.ts",
+				"default": "./dist/diff-text.js"
+			},
+			"require": {
+				"types": "./dist/diff-text.d.ts",
+				"default": "./dist/diff-text.cjs"
+			}
+		},
+		"./react": {
+			"import": {
+				"types": "./dist/react.d.ts",
+				"default": "./dist/react.js"
+			},
+			"require": {
+				"types": "./dist/react.d.ts",
+				"default": "./dist/react.cjs"
+			}
+		},
+		"./stimulus": {
+			"import": {
+				"types": "./dist/stimulus.d.ts",
+				"default": "./dist/stimulus.js"
+			},
+			"require": {
+				"types": "./dist/stimulus.d.ts",
+				"default": "./dist/stimulus.cjs"
+			}
+		},
+		"./theme/default": {
+			"default": "./dist/theme/default.css"
+		},
+		"./theme/subtle": {
+			"default": "./dist/theme/subtle.css"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"sideEffects": false,
+	"keywords": [
+		"diff",
+		"html",
+		"text",
+		"highlight",
+		"compare"
+	],
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc --noEmit && vite build && vite build --config vite.config.iife.ts && cp -r src/themes dist/theme",
+		"preview": "vite preview",
+		"lint": "biome check src",
+		"format": "biome format --write src",
+		"check": "biome check --write src",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"docs": "typedoc",
+		"prepublishOnly": "npm run check && npm run build && npm test"
+	},
+	"license": "MIT",
+	"author": "Ryan Moyer",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/moyerdestroyer/diff-text.git"
+	},
+	"homepage": "https://moyerdestroyer.github.io/diff-text",
+	"bugs": {
+		"url": "https://github.com/moyerdestroyer/diff-text/issues"
+	},
+	"peerDependencies": {
+		"@hotwired/stimulus": ">=3.0.0",
+		"react": ">=18.0.0"
+	},
+	"peerDependenciesMeta": {
+		"react": {
+			"optional": true
+		},
+		"@hotwired/stimulus": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.4.12",
+		"@hotwired/stimulus": "^3.2.2",
+		"@types/react": "^19.2.14",
+		"typedoc": "^0.28.19",
+		"typedoc-plugin-markdown": "^4.11.0",
+		"typescript": "^6.0.2",
+		"vite": "^8.0.8",
+		"vite-plugin-dts": "^4.5.4",
+		"vitest": "^4.1.4"
+	}
+}

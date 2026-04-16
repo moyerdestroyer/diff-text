@@ -1,0 +1,13 @@
+.diff-matched {
+	background-color: #dcfce7;
+}
+
+.diff-unmatched {
+	background-color: #fef2f2;
+	border-bottom: 1px dashed #f87171;
+}
+
+.diff-added {
+	background-color: #eff6ff;
+	border-bottom: 1px dashed #60a5fa;
+}

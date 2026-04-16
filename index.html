@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>diff-text — HTML vs plain-text diff</title>
+  <link rel="stylesheet" href="dist/theme/default.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #fafafa;
+      color: #1a1a1a;
+      line-height: 1.5;
+    }
+    a { color: #6366f1; }
+
+    /* ---- hero ---- */
+    .hero {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #fff;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .hero p { max-width: 36rem; margin: 0 auto; opacity: 0.9; font-size: 1.05rem; }
+    .hero code { background: rgba(255,255,255,0.15); padding: 0.15em 0.4em; border-radius: 3px; font-size: 0.9em; }
+
+    /* ---- section chrome ---- */
+    .section {
+      max-width: 52rem;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+    .section h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.25rem;
+    }
+    .section .subtitle {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 1rem;
+    }
+
+    /* ---- example card ---- */
+    .example {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    .example-desc {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 0.85rem;
+      color: #555;
+    }
+    .example-desc strong { color: #1a1a1a; }
+    .example-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 680px) {
+      .example-grid { grid-template-columns: 1fr; }
+    }
+    .example-grid + .example-grid {
+      border-top: 1px solid #e5e7eb;
+    }
+    .example-col {
+      padding: 1rem 1.25rem;
+      min-height: 5rem;
+    }
+    .example-col + .example-col {
+      border-left: 1px solid #e5e7eb;
+    }
+    @media (max-width: 680px) {
+      .example-col + .example-col { border-left: none; border-top: 1px solid #e5e7eb; }
+    }
+    .example-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #999;
+      margin-bottom: 0.5rem;
+    }
+    .example-content {
+      font-family: "SF Mono", Monaco, "Cascadia Code", "Consolas", monospace;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .example-content.html-view {
+      color: #555;
+    }
+    .example-content code {
+      font-family: inherit;
+      background: #f3f4f6;
+      padding: 0.1em 0.35em;
+      border-radius: 3px;
+      font-size: 0.88em;
+    }
+
+    /* ---- custom tags demo ---- */
+    .hl-green { background: #bbf7d0; border-radius: 2px; }
+    .hl-red { background: #fecaca; border-radius: 2px; text-decoration: wavy underline #ef4444; text-underline-offset: 2px; }
+    .hl-blue { background: #bfdbfe; border-radius: 2px; }
+
+    /* ---- segments table ---- */
+    .segments-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-top: 0.5rem;
+    }
+    .segments-table th {
+      text-align: left;
+      padding: 0.35rem 0.5rem;
+      border-bottom: 2px solid #e5e7eb;
+      color: #666;
+      font-weight: 600;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .segments-table td {
+      padding: 0.3rem 0.5rem;
+      border-bottom: 1px solid #f3f4f6;
+      font-family: "SF Mono", Monaco, monospace;
+    }
+    .segments-table .type-badge {
+      display: inline-block;
+      padding: 0.1em 0.5em;
+      border-radius: 3px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-family: inherit;
+    }
+    .type-badge.matched { background: #dcfce7; color: #166534; }
+    .type-badge.unmatched { background: #fef2f2; color: #991b1b; }
+    .type-badge.added { background: #eff6ff; color: #1e40af; }
+
+    /* ---- playground ---- */
+    .playground {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .playground-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 680px) {
+      .playground-grid { grid-template-columns: 1fr; }
+    }
+    .playground-grid + .playground-grid {
+      border-top: 1px solid #e5e7eb;
+    }
+    .playground-col {
+      display: flex;
+      flex-direction: column;
+    }
+    .playground-col + .playground-col { border-left: 1px solid #e5e7eb; }
+    @media (max-width: 680px) {
+      .playground-col + .playground-col { border-left: none; border-top: 1px solid #e5e7eb; }
+    }
+    .playground-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.4rem 1rem;
+      background: #fafafa;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #666;
+    }
+    textarea.playground-input {
+      width: 100%;
+      flex: 1;
+      min-height: 8rem;
+      border: none;
+      resize: vertical;
+      font-family: "SF Mono", Monaco, "Cascadia Code", monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      padding: 1rem;
+      outline: none;
+    }
+    .playground-output {
+      flex: 1;
+      min-height: 8rem;
+      padding: 1rem;
+      font-family: "SF Mono", Monaco, "Cascadia Code", monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .playground-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 1rem;
+      background: #fafafa;
+      border-top: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .playground-toolbar select,
+    .playground-toolbar button {
+      font-size: 0.78rem;
+      padding: 0.3rem 0.7rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .playground-toolbar button {
+      background: #6366f1;
+      color: #fff;
+      border-color: #6366f1;
+    }
+    .playground-toolbar button:hover { background: #4f46e5; }
+    .legend {
+      display: flex;
+      gap: 1rem;
+      margin-left: auto;
+      font-size: 0.72rem;
+      color: #666;
+    }
+    .legend-item { display: flex; align-items: center; gap: 0.3rem; }
+    .legend-swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+
+    /* ---- install block ---- */
+    .install {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+    }
+    .install .prompt { color: #a6e3a1; user-select: none; }
+
+    /* ---- footer ---- */
+    .footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 0.8rem;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>diff-text</h1>
+    <p>Compare HTML source against plain text and highlight the differences. Extract visible text from HTML, diff it word-by-word against a target, and get back ready-to-render highlighted markup.</p>
+  </div>
+
+  <div class="section">
+    <div class="install">
+      <span class="prompt">$</span> npm install diff-text
+    </div>
+  </div>
+
+  <!-- Example 1: Exact match -->
+  <div class="section">
+    <h2>Exact match</h2>
+    <p class="subtitle">When the extracted text matches the target exactly, everything is highlighted as matched.</p>
+    <div class="example" id="ex-exact"></div>
+  </div>
+
+  <!-- Example 2: Removed content -->
+  <div class="section">
+    <h2>Removed content</h2>
+    <p class="subtitle">Words present in the HTML source but missing from the target are marked as <strong>unmatched</strong> (red).</p>
+    <div class="example" id="ex-removed"></div>
+  </div>
+
+  <!-- Example 3: Added content -->
+  <div class="section">
+    <h2>Added content</h2>
+    <p class="subtitle">Words in the target that don't appear in the source are marked as <strong>added</strong> (blue).</p>
+    <div class="example" id="ex-added"></div>
+  </div>
+
+  <!-- Example 4: Mixed edits -->
+  <div class="section">
+    <h2>Mixed edits with nested HTML</h2>
+    <p class="subtitle">Tags are never wrapped inside highlights — they split and reopen across structural elements.</p>
+    <div class="example" id="ex-nested"></div>
+  </div>
+
+  <!-- Example 5: Custom tags -->
+  <div class="section">
+    <h2>Custom tags and classes</h2>
+    <p class="subtitle">Use custom HTML tags and CSS classes instead of the default <code>&lt;mark&gt;</code> elements.</p>
+    <div class="example" id="ex-custom"></div>
+  </div>
+
+  <!-- Example 6: Segments -->
+  <div class="section">
+    <h2>Structured segments</h2>
+    <p class="subtitle">The <code>segments</code> array gives you machine-readable offset data for building custom UIs.</p>
+    <div class="example" id="ex-segments"></div>
+  </div>
+
+  <!-- Playground -->
+  <div class="section">
+    <h2>Try it yourself</h2>
+    <p class="subtitle">Edit the HTML source and target text, then press Compare to see the highlighted diff.</p>
+    <div class="playground">
+      <div class="playground-toolbar">
+        <button type="button" id="run-btn">Compare</button>
+        <select id="theme-select">
+          <option value="default">Default theme</option>
+          <option value="subtle">Subtle theme</option>
+          <option value="none">No theme</option>
+        </select>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#bbf7d0"></span> Matched</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#fecaca"></span> Unmatched</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#bfdbfe"></span> Added</span>
+        </div>
+      </div>
+      <div class="playground-grid">
+        <div class="playground-col">
+          <div class="playground-header">Source (HTML)</div>
+          <textarea class="playground-input" id="pg-source">&lt;p&gt;This is the &lt;i&gt;source&lt;/i&gt; text&lt;/p&gt;
+&lt;p&gt;It has &lt;b&gt;multiple&lt;/b&gt; lines&lt;/p&gt;
+&lt;p&gt;Some lines are &lt;u&gt;removed&lt;/u&gt; entirely&lt;/p&gt;</textarea>
+        </div>
+        <div class="playground-col">
+          <div class="playground-header">Target (Text)</div>
+          <textarea class="playground-input" id="pg-target">This is the source text
+It has multiple lines</textarea>
+        </div>
+      </div>
+      <div class="playground-grid">
+        <div class="playground-col">
+          <div class="playground-header">Highlighted Source</div>
+          <div class="playground-output" id="pg-source-out"></div>
+        </div>
+        <div class="playground-col">
+          <div class="playground-header">Highlighted Target</div>
+          <div class="playground-output" id="pg-target-out"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    diff-text &mdash; MIT License &mdash; <a href="https://github.com/username/diff-text">GitHub</a>
+  </div>
+
+  <script src="dist/diff-text.iife.js"></script>
+  <script>
+    function renderExample(container, sourceHtml, targetText, options) {
+      const result = DiffText.diffText(sourceHtml, targetText, options);
+      const tag = options
+        ? (type) => {
+            const o = options || {};
+            const mapping = { matched: [o.matchedTag || "mark", o.matchedClass || "diff-matched"],
+                              unmatched: [o.unmatchedTag || "mark", o.unmatchedClass || "diff-unmatched"],
+                              added: [o.addedTag || "mark", o.addedClass || "diff-added"] };
+            return mapping[type];
+          }
+        : null;
+
+      const html = `
+        <div class="example-grid">
+          <div class="example-col">
+            <div class="example-label">HTML Source</div>
+            <div class="example-content html-view">${escapeHtml(sourceHtml)}</div>
+          </div>
+          <div class="example-col">
+            <div class="example-label">Target Text</div>
+            <div class="example-content">${escapeHtml(targetText)}</div>
+          </div>
+        </div>
+        <div class="example-grid">
+          <div class="example-col">
+            <div class="example-label">Highlighted Source</div>
+            <div class="example-content">${result.highlightedSource}</div>
+          </div>
+          <div class="example-col">
+            <div class="example-label">Highlighted Target</div>
+            <div class="example-content">${result.highlightedTarget}</div>
+          </div>
+        </div>
+      `;
+      container.innerHTML = html;
+      return result;
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderSegments(container, segments) {
+      if (segments.length === 0) return;
+      let html = `<table class="segments-table">
+        <tr><th>Type</th><th>Text</th><th>Source Range</th></tr>`;
+      for (const s of segments) {
+        const cls = s.type === "matched" ? "matched" : s.type === "unmatched" ? "unmatched" : "added";
+        html += `<tr>
+          <td><span class="type-badge ${cls}">${s.type}</span></td>
+          <td>${escapeHtml(s.text)}</td>
+          <td>[${s.sourceStart}, ${s.sourceEnd})</td>
+        </tr>`;
+      }
+      html += `</table>`;
+      container.innerHTML += `
+        <div class="example-grid">
+          <div class="example-col" style="grid-column: 1 / -1">
+            <div class="example-label">Segments</div>
+            ${html}
+          </div>
+        </div>`;
+    }
+
+    // Example 1: Exact match
+    const r1 = renderExample(
+      document.getElementById("ex-exact"),
+      "<p>The quick brown fox jumps over the lazy dog.</p>",
+      "The quick brown fox jumps over the lazy dog."
+    );
+
+    // Example 2: Removed content
+    const r2 = renderExample(
+      document.getElementById("ex-removed"),
+      "<p>This is the <i>original</i> text</p>\n<p>Some lines are <u>removed</u> entirely</p>",
+      "This is the original text"
+    );
+
+    // Example 3: Added content
+    const r3 = renderExample(
+      document.getElementById("ex-added"),
+      "<p>Introduction</p>",
+      "Introduction and overview"
+    );
+
+    // Example 4: Nested HTML with mixed edits
+    const r4 = renderExample(
+      document.getElementById("ex-nested"),
+      "<div>\n  <h1>Annual Report</h1>\n  <p>Revenue <b>increased</b> by 12%.</p>\n  <p>Net profit <i>declined</i> slightly.</p>\n</div>",
+      "Annual Report\nRevenue grew by 15%.\nNet profit rose significantly."
+    );
+
+    // Example 5: Custom tags
+    const r5 = renderExample(
+      document.getElementById("ex-custom"),
+      "<p>Keep this, remove this, keep that.</p>",
+      "Keep this, keep that.",
+      {
+        matchedTag: "span",
+        matchedClass: "hl-green",
+        unmatchedTag: "span",
+        unmatchedClass: "hl-red",
+        addedTag: "span",
+        addedClass: "hl-blue",
+      }
+    );
+
+    // Example 6: Segments
+    const r6 = renderExample(
+      document.getElementById("ex-segments"),
+      "<p>Hello <b>world</b>!</p>",
+      "Hello world."
+    );
+    renderSegments(document.getElementById("ex-segments"), r6.segments);
+
+    // Playground
+    const pgSource = document.getElementById("pg-source");
+    const pgTarget = document.getElementById("pg-target");
+    const pgSourceOut = document.getElementById("pg-source-out");
+    const pgTargetOut = document.getElementById("pg-target-out");
+    const themeSelect = document.getElementById("theme-select");
+    const runBtn = document.getElementById("run-btn");
+
+    function runPlayground() {
+      const result = DiffText.diffText(pgSource.value, pgTarget.value);
+      pgSourceOut.innerHTML = result.highlightedSource;
+      pgTargetOut.innerHTML = result.highlightedTarget;
+    }
+
+    function loadTheme(name) {
+      const existing = document.querySelector('link[data-diff-theme]');
+      if (existing) existing.remove();
+      if (name === "none") return;
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `dist/theme/${name}.css`;
+      link.dataset.diffTheme = "";
+      document.head.appendChild(link);
+    }
+
+    runBtn.addEventListener("click", runPlayground);
+    themeSelect.addEventListener("change", (e) => loadTheme(e.target.value));
+
+    // Auto-run playground on load
+    runPlayground();
+  </script>
+</body>
+</html>

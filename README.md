@@ -1,0 +1,129 @@
+# diff-text
+
+Compare HTML source against plain text and highlight the differences.
+
+`diff-text` extracts visible text from an HTML string, diffs it word-by-word against a target plain-text string, and returns highlighted HTML for both sides — ready to drop into a browser, or consume as structured data.
+
+## Install
+
+```sh
+npm install diff-text
+```
+
+## Quick start
+
+```js
+import { diffText } from "diff-text";
+
+const result = diffText(
+  "<p>Hello <b>world</b></p>",
+  "Hello earth"
+);
+
+console.log(result.highlightedSource);
+// <mark class="diff-matched">Hello </mark>&lt;b&gt;<mark class="diff-unmatched">world</mark>&lt;/b&gt;
+
+console.log(result.highlightedTarget);
+// <mark class="diff-matched">Hello </mark><mark class="diff-added">earth</mark>
+
+console.log(result.extractedText);
+// "Hello world"
+
+console.log(result.segments);
+// [
+//   { type: "matched", text: "Hello ", sourceStart: 3, sourceEnd: 9 },
+//   { type: "unmatched", text: "world", sourceStart: 12, sourceEnd: 17 }
+// ]
+```
+
+## API
+
+### `diffText(sourceHtml, targetText, options?)`
+
+Main entry point. Strips tags from `sourceHtml`, diffs the extracted text against `targetText`, and returns a `DiffTextResult`.
+
+### `DiffTextResult`
+
+| Field               | Type                | Description                                                        |
+| ------------------- | ------------------- | ------------------------------------------------------------------ |
+| `highlightedSource` | `string`            | Source HTML with highlight tags wrapped around matched/unmatched text |
+| `highlightedTarget` | `string`            | Target plain text with highlight tags wrapped around matched/added text |
+| `extractedText`     | `string`            | Plain text extracted from the source HTML                           |
+| `targetText`        | `string`            | The `targetText` argument, included for convenience                 |
+| `segments`          | `HighlightSegment[]`| Structured segments describing each highlighted region in the source |
+
+### `HighlightOptions`
+
+All options default to `"mark"` for tags and `"diff-matched"` / `"diff-unmatched"` / `"diff-added"` for classes.
+
+| Option           | Default            | Description                         |
+| ---------------- | ------------------ | ----------------------------------- |
+| `matchedTag`     | `"mark"`           | HTML tag for matched regions        |
+| `matchedClass`   | `"diff-matched"`   | CSS class for matched regions       |
+| `unmatchedTag`   | `"mark"`           | HTML tag for unmatched (removed) regions |
+| `unmatchedClass` | `"diff-unmatched"` | CSS class for unmatched regions     |
+| `addedTag`       | `"mark"`           | HTML tag for added (target-only) regions |
+| `addedClass`     | `"diff-added"`     | CSS class for added regions         |
+
+### `HighlightSegment`
+
+| Field         | Type                              | Description                                                      |
+| ------------- | --------------------------------- | ---------------------------------------------------------------- |
+| `type`        | `"matched" \| "unmatched" \| "added"` | Whether this region matched, was removed, or was added       |
+| `text`        | `string`                          | The visible text content inside this region                       |
+| `sourceStart` | `number`                          | Start offset (inclusive) within the original `sourceHtml`        |
+| `sourceEnd`   | `number`                          | End offset (exclusive) within the original `sourceHtml`          |
+
+## Integrations
+
+### React
+
+```tsx
+import { useDiffText } from "diff-text/react";
+
+function DiffView({ html, text }) {
+  const result = useDiffText(html, text);
+  return <div dangerouslySetInnerHTML={{ __html: result.highlightedSource }} />;
+}
+```
+
+### Stimulus
+
+```html
+<div data-controller="diff-text"
+     data-diff-text-source-html-value="&lt;p&gt;Hello&lt;/p&gt;"
+     data-diff-text-target-text-value="Hello">
+</div>
+```
+
+```js
+import { DiffTextController } from "diff-text/stimulus";
+application.register("diff-text", DiffTextController);
+```
+
+### CDN / IIFE
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/diff-text/dist/diff-text.iife.js"></script>
+<script>
+  const result = DiffText.diffText("<p>Hello</p>", "Hello");
+</script>
+```
+
+## Themes
+
+Two built-in CSS themes are available:
+
+```css
+/* Default — green matched, red unmatched, blue added */
+@import "diff-text/theme/default";
+
+/* Subtle — lighter tones with dashed underlines */
+@import "diff-text/theme/subtle";
+```
+
+You can also write your own — the default class names are `diff-matched`, `diff-unmatched`, and `diff-added`.
+
+## License
+
+MIT
