@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>diff-text — HTML vs plain-text diff</title>
-  <link rel="stylesheet" href="dist/theme/default.css">
+  <title>text-visual-diff — HTML vs plain-text diff</title>
+  <link rel="stylesheet" href="dist/theme/default.css" data-diff-theme>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -259,13 +259,13 @@
 </head>
 <body>
   <div class="hero">
-    <h1>diff-text</h1>
+    <h1>text-visual-diff</h1>
     <p>Compare HTML source against plain text and highlight the differences. Extract visible text from HTML, diff it word-by-word against a target, and get back ready-to-render highlighted markup.</p>
   </div>
 
   <div class="section">
     <div class="install">
-      <span class="prompt">$</span> npm install diff-text
+      <span class="prompt">$</span> npm install text-visual-diff
     </div>
   </div>
 
@@ -356,13 +356,13 @@ It has multiple lines</textarea>
   </div>
 
   <div class="footer">
-    diff-text &mdash; MIT License &mdash; <a href="https://github.com/username/diff-text">GitHub</a>
+    text-visual-diff &mdash; MIT License &mdash; <a href="https://github.com/moyerdestroyer/text-visual-diff">GitHub</a>
   </div>
 
-  <script src="dist/diff-text.iife.js"></script>
+  <script src="dist/text-visual-diff.iife.js"></script>
   <script>
     function renderExample(container, sourceHtml, targetText, options) {
-      const result = DiffText.diffText(sourceHtml, targetText, options);
+      const result = TextVisualDiff.diffText(sourceHtml, targetText, options);
       const tag = options
         ? (type) => {
             const o = options || {};
@@ -374,16 +374,6 @@ It has multiple lines</textarea>
         : null;
 
       const html = `
-        <div class="example-grid">
-          <div class="example-col">
-            <div class="example-label">HTML Source</div>
-            <div class="example-content html-view">${escapeHtml(sourceHtml)}</div>
-          </div>
-          <div class="example-col">
-            <div class="example-label">Target Text</div>
-            <div class="example-content">${escapeHtml(targetText)}</div>
-          </div>
-        </div>
         <div class="example-grid">
           <div class="example-col">
             <div class="example-label">Highlighted Source</div>
@@ -485,7 +475,7 @@ It has multiple lines</textarea>
     const runBtn = document.getElementById("run-btn");
 
     function runPlayground() {
-      const result = DiffText.diffText(pgSource.value, pgTarget.value);
+      const result = TextVisualDiff.diffText(pgSource.value, pgTarget.value);
       pgSourceOut.innerHTML = result.highlightedSource;
       pgTargetOut.innerHTML = result.highlightedTarget;
     }

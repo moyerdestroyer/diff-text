@@ -49,7 +49,7 @@ export interface DiffTextResult {
  *
  * @example
  * ```ts
- * import { diffText } from "diff-text";
+ * import { diffText } from "text-visual-diff";
  *
  * const result = diffText(
  *   "<p>Hello <b>world</b></p>",

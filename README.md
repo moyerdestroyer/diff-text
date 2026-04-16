@@ -1,19 +1,19 @@
-# diff-text
+# text-visual-diff
 
 Compare HTML source against plain text and highlight the differences.
 
-`diff-text` extracts visible text from an HTML string, diffs it word-by-word against a target plain-text string, and returns highlighted HTML for both sides — ready to drop into a browser, or consume as structured data.
+`text-visual-diff` extracts visible text from an HTML string, diffs it word-by-word against a target plain-text string, and returns highlighted HTML for both sides — ready to drop into a browser, or consume as structured data.
 
 ## Install
 
 ```sh
-npm install diff-text
+npm install text-visual-diff
 ```
 
 ## Quick start
 
 ```js
-import { diffText } from "diff-text";
+import { diffText } from "text-visual-diff";
 
 const result = diffText(
   "<p>Hello <b>world</b></p>",
@@ -79,7 +79,7 @@ All options default to `"mark"` for tags and `"diff-matched"` / `"diff-unmatched
 ### React
 
 ```tsx
-import { useDiffText } from "diff-text/react";
+import { useDiffText } from "text-visual-diff/react";
 
 function DiffView({ html, text }) {
   const result = useDiffText(html, text);
@@ -90,23 +90,23 @@ function DiffView({ html, text }) {
 ### Stimulus
 
 ```html
-<div data-controller="diff-text"
-     data-diff-text-source-html-value="&lt;p&gt;Hello&lt;/p&gt;"
-     data-diff-text-target-text-value="Hello">
+<div data-controller="text-visual-diff"
+     data-text-visual-diff-source-html-value="&lt;p&gt;Hello&lt;/p&gt;"
+     data-text-visual-diff-target-text-value="Hello">
 </div>
 ```
 
 ```js
-import { DiffTextController } from "diff-text/stimulus";
-application.register("diff-text", DiffTextController);
+import { DiffTextController } from "text-visual-diff/stimulus";
+application.register("text-visual-diff", DiffTextController);
 ```
 
 ### CDN / IIFE
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/diff-text/dist/diff-text.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/text-visual-diff/dist/text-visual-diff.iife.js"></script>
 <script>
-  const result = DiffText.diffText("<p>Hello</p>", "Hello");
+  const result = TextVisualDiff.diffText("<p>Hello</p>", "Hello");
 </script>
 ```
 
@@ -116,10 +116,10 @@ Two built-in CSS themes are available:
 
 ```css
 /* Default — green matched, red unmatched, blue added */
-@import "diff-text/theme/default";
+@import "text-visual-diff/theme/default";
 
 /* Subtle — lighter tones with dashed underlines */
-@import "diff-text/theme/subtle";
+@import "text-visual-diff/theme/subtle";
 ```
 
 You can also write your own — the default class names are `diff-matched`, `diff-unmatched`, and `diff-added`.

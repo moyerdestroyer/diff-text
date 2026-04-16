@@ -1,23 +1,23 @@
 {
-	"name": "diff-text",
+	"name": "text-visual-diff",
 	"version": "0.1.0",
 	"description": "Compare HTML source against plain text and highlight the differences",
 	"type": "module",
-	"main": "./dist/diff-text.cjs",
-	"module": "./dist/diff-text.js",
-	"browser": "./dist/diff-text.iife.js",
-	"types": "./dist/diff-text.d.ts",
-	"jsdelivr": "./dist/diff-text.iife.js",
-	"unpkg": "./dist/diff-text.iife.js",
+	"main": "./dist/text-visual-diff.cjs",
+	"module": "./dist/text-visual-diff.js",
+	"browser": "./dist/text-visual-diff.iife.js",
+	"types": "./dist/text-visual-diff.d.ts",
+	"jsdelivr": "./dist/text-visual-diff.iife.js",
+	"unpkg": "./dist/text-visual-diff.iife.js",
 	"exports": {
 		".": {
 			"import": {
-				"types": "./dist/diff-text.d.ts",
-				"default": "./dist/diff-text.js"
+				"types": "./dist/text-visual-diff.d.ts",
+				"default": "./dist/text-visual-diff.js"
 			},
 			"require": {
-				"types": "./dist/diff-text.d.ts",
-				"default": "./dist/diff-text.cjs"
+				"types": "./dist/text-visual-diff.d.ts",
+				"default": "./dist/text-visual-diff.cjs"
 			}
 		},
 		"./react": {
@@ -51,6 +51,9 @@
 		"dist"
 	],
 	"sideEffects": false,
+	"publishConfig": {
+		"access": "public"
+	},
 	"keywords": [
 		"diff",
 		"html",
@@ -60,7 +63,7 @@
 	],
 	"scripts": {
 		"dev": "vite",
-		"build": "tsc --noEmit && vite build && vite build --config vite.config.iife.ts && cp -r src/themes dist/theme",
+		"build": "tsc --noEmit && node scripts/build.mjs",
 		"preview": "vite preview",
 		"lint": "biome check src",
 		"format": "biome format --write src",
@@ -74,11 +77,11 @@
 	"author": "Ryan Moyer",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/moyerdestroyer/diff-text.git"
+		"url": "https://github.com/moyerdestroyer/text-visual-diff.git"
 	},
-	"homepage": "https://moyerdestroyer.github.io/diff-text",
+	"homepage": "https://moyerdestroyer.github.io/text-visual-diff",
 	"bugs": {
-		"url": "https://github.com/moyerdestroyer/diff-text/issues"
+		"url": "https://github.com/moyerdestroyer/text-visual-diff/issues"
 	},
 	"peerDependencies": {
 		"@hotwired/stimulus": ">=3.0.0",

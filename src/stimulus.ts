@@ -12,9 +12,9 @@ import { diffText } from "./index";
  *
  * @example
  * ```html
- * <div data-controller="diff-text"
- *      data-diff-text-source-html-value="&lt;p&gt;Hello&lt;/p&gt;"
- *      data-diff-text-target-text-value="Hello">
+ * <div data-controller="text-visual-diff"
+ *      data-text-visual-diff-source-html-value="&lt;p&gt;Hello&lt;/p&gt;"
+ *      data-text-visual-diff-target-text-value="Hello">
  * </div>
  * ```
  *

@@ -15,7 +15,7 @@ import { diffText } from "./index";
  *
  * @example
  * ```tsx
- * import { useDiffText } from "diff-text/react";
+ * import { useDiffText } from "text-visual-diff/react";
  *
  * function DiffView({ html, text }) {
  *   const result = useDiffText(html, text);

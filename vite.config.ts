@@ -7,11 +7,11 @@ export default defineConfig({
 	build: {
 		lib: {
 			entry: {
-				"diff-text": resolve(__dirname, "src/index.ts"),
+				"text-visual-diff": resolve(__dirname, "src/index.ts"),
 				react: resolve(__dirname, "src/react.ts"),
 				stimulus: resolve(__dirname, "src/stimulus.ts"),
 			},
-			name: "DiffText",
+			name: "TextVisualDiff",
 			fileName: (format, entryName) => {
 				if (format === "es") return `${entryName}.js`;
 				return `${entryName}.cjs`;

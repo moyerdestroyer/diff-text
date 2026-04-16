@@ -1,4 +1,4 @@
-# diff-text
+# text-visual-diff
 
 Compare HTML source against plain text and highlight the differences.
 
