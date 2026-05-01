@@ -220,12 +220,22 @@
       background: #fff;
       cursor: pointer;
     }
-    .playground-toolbar button {
+    .playground-toolbar button.primary {
       background: #6366f1;
       color: #fff;
       border-color: #6366f1;
     }
-    .playground-toolbar button:hover { background: #4f46e5; }
+    .playground-toolbar button.primary:hover { background: #4f46e5; }
+    .similarity-badge {
+      display: inline-block;
+      padding: 0.15em 0.5em;
+      border-radius: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-family: "SF Mono", Monaco, monospace;
+      background: #ede9fe;
+      color: #6d28d9;
+    }
     .legend {
       display: flex;
       gap: 1rem;
@@ -317,12 +327,20 @@
     <p class="subtitle">Edit the HTML source and target text, then press Compare to see the highlighted diff.</p>
     <div class="playground">
       <div class="playground-toolbar">
-        <button type="button" id="run-btn">Compare</button>
+        <button type="button" id="run-btn" class="primary">Run</button>
+        <select id="mode-select">
+          <option value="html">HTML vs Text</option>
+          <option value="text">Text vs Text</option>
+        </select>
         <select id="theme-select">
           <option value="default">Default theme</option>
           <option value="subtle">Subtle theme</option>
           <option value="none">No theme</option>
         </select>
+        <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.78rem;cursor:pointer">
+          <input type="checkbox" id="realtime-cb" checked /> real-time
+        </label>
+        <span class="similarity-badge" id="sim-badge" style="margin-left:auto">—</span>
         <div class="legend">
           <span class="legend-item"><span class="legend-swatch" style="background:#bbf7d0"></span> Matched</span>
           <span class="legend-item"><span class="legend-swatch" style="background:#fecaca"></span> Unmatched</span>
@@ -472,12 +490,36 @@ It has multiple lines</textarea>
     const pgSourceOut = document.getElementById("pg-source-out");
     const pgTargetOut = document.getElementById("pg-target-out");
     const themeSelect = document.getElementById("theme-select");
+    const modeSelect = document.getElementById("mode-select");
     const runBtn = document.getElementById("run-btn");
+    const realtimeCb = document.getElementById("realtime-cb");
+    const simBadge = document.getElementById("sim-badge");
+
+    const sourceLabel = document.querySelector(".playground-grid .playground-col:first-child .playground-header");
+    const targetLabel = document.querySelector(".playground-grid .playground-col:nth-child(2) .playground-header");
 
     function runPlayground() {
-      const result = TextVisualDiff.diffText(pgSource.value, pgTarget.value);
+      const mode = modeSelect.value;
+      let result;
+      if (mode === "text") {
+        result = TextVisualDiff.diffPlainText(pgSource.value, pgTarget.value);
+      } else {
+        result = TextVisualDiff.diffText(pgSource.value, pgTarget.value);
+      }
       pgSourceOut.innerHTML = result.highlightedSource;
       pgTargetOut.innerHTML = result.highlightedTarget;
+      simBadge.textContent = (result.similarity * 100).toFixed(1) + "%";
+    }
+
+    function updateLabels() {
+      const mode = modeSelect.value;
+      if (mode === "text") {
+        sourceLabel.textContent = "Source (Text)";
+        targetLabel.textContent = "Target (Text)";
+      } else {
+        sourceLabel.textContent = "Source (HTML)";
+        targetLabel.textContent = "Target (Text)";
+      }
     }
 
     function loadTheme(name) {
@@ -491,10 +533,26 @@ It has multiple lines</textarea>
       document.head.appendChild(link);
     }
 
+    let debounceTimer;
+    function onInput() {
+      if (!realtimeCb.checked) return;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(runPlayground, 100);
+    }
+
+    pgSource.addEventListener("input", onInput);
+    pgTarget.addEventListener("input", onInput);
     runBtn.addEventListener("click", runPlayground);
+    realtimeCb.addEventListener("change", function () {
+      if (this.checked) runPlayground();
+    });
+    modeSelect.addEventListener("change", function () {
+      updateLabels();
+      runPlayground();
+    });
     themeSelect.addEventListener("change", (e) => loadTheme(e.target.value));
 
-    // Auto-run playground on load
+    updateLabels();
     runPlayground();
   </script>
 </body>

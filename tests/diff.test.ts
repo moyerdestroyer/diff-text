@@ -1,134 +1,89 @@
 import { describe, expect, it } from "vitest";
-import { diffLines, diffWords } from "../src/diff";
+import { diffWordsFull } from "../src/diff";
 
-describe("diffLines", () => {
-	it("returns equal for identical lines", () => {
-		const result = diffLines(["a", "b", "c"], ["a", "b", "c"]);
-		expect(result).toHaveLength(3);
-		for (const line of result) {
-			expect(line.type).toBe("equal");
-		}
-	});
-
-	it("detects deleted lines", () => {
-		const result = diffLines(["a", "b", "c"], ["a", "c"]);
-		expect(result).toEqual([
-			{ type: "equal", line: "a", sourceLineIndex: 0, targetLineIndex: 0 },
-			{ type: "delete", line: "b", sourceLineIndex: 1 },
-			{ type: "equal", line: "c", sourceLineIndex: 2, targetLineIndex: 1 },
-		]);
-	});
-
-	it("detects inserted lines", () => {
-		const result = diffLines(["a", "c"], ["a", "b", "c"]);
-		expect(result).toEqual([
-			{ type: "equal", line: "a", sourceLineIndex: 0, targetLineIndex: 0 },
-			{ type: "insert", line: "b", targetLineIndex: 1 },
-			{ type: "equal", line: "c", sourceLineIndex: 1, targetLineIndex: 2 },
-		]);
-	});
-
-	it("handles empty source", () => {
-		const result = diffLines([], ["a", "b"]);
-		expect(result).toEqual([
-			{ type: "insert", line: "a", targetLineIndex: 0 },
-			{ type: "insert", line: "b", targetLineIndex: 1 },
-		]);
-	});
-
-	it("handles empty target", () => {
-		const result = diffLines(["a", "b"], []);
-		expect(result).toEqual([
-			{ type: "delete", line: "a", sourceLineIndex: 0 },
-			{ type: "delete", line: "b", sourceLineIndex: 1 },
-		]);
-	});
-
-	it("handles both empty", () => {
-		const result = diffLines([], []);
-		expect(result).toEqual([]);
-	});
-
-	it("handles completely different content", () => {
-		const result = diffLines(["x", "y"], ["a", "b"]);
-		expect(result.map((r) => r.type)).toContain("delete");
-		expect(result.map((r) => r.type)).toContain("insert");
-	});
-
-	it("handles repeated lines correctly", () => {
-		const result = diffLines(
-			["the", "the", "the"],
-			["the", "the", "the"],
-		);
-		expect(result).toHaveLength(3);
-		for (const line of result) {
-			expect(line.type).toBe("equal");
-		}
-	});
-
-	it("handles multi-line diff with mixed edits", () => {
-		const result = diffLines(
-			["line1", "line2", "line3", "line4"],
-			["line1", "line2-mod", "line3", "line5"],
-		);
-		const types = result.map((r) => r.type);
-		expect(types).toContain("equal");
-		expect(types).toContain("delete");
-		expect(types).toContain("insert");
-	});
-});
-
-describe("diffWords", () => {
+describe("diffWordsFull", () => {
 	it("returns equal for identical text", () => {
-		const result = diffWords("hello world", "hello world");
+		const result = diffWordsFull("hello world", "hello world");
 		expect(result.every((w) => w.type === "equal")).toBe(true);
+		expect(result.length).toBeGreaterThan(0);
 	});
 
 	it("detects word changes", () => {
-		const result = diffWords("This is the text.", "This is the text!");
+		const result = diffWordsFull("This is the text.", "This is the text!");
 		const types = result.map((w) => w.type);
 		expect(types).toContain("equal");
 		expect(types).toContain("delete");
 		expect(types).toContain("insert");
-		expect(result.filter((w) => w.type === "equal").map((w) => w.text).join("")).toContain("This is the text");
 	});
 
 	it("handles single word change", () => {
-		const result = diffWords("hello world", "hello earth");
-		const matched = result.filter((w) => w.type === "equal").map((w) => w.text);
-		expect(matched).toContain("hello");
+		const result = diffWordsFull("hello world", "hello earth");
+		const equal = result.filter((w) => w.type === "equal");
+		expect(equal.map((w) => w.text).join("")).toContain("hello");
 		expect(result.find((w) => w.type === "delete")?.text).toBe("world");
 		expect(result.find((w) => w.type === "insert")?.text).toBe("earth");
 	});
 
 	it("handles completely different text", () => {
-		const result = diffWords("aaa", "bbb");
+		const result = diffWordsFull("aaa", "bbb");
 		expect(result).toEqual([
-			{ type: "delete", text: "aaa" },
-			{ type: "insert", text: "bbb" },
+			{ type: "delete", text: "aaa", sourceStart: 0, sourceEnd: 3, targetStart: -1, targetEnd: -1 },
+			{ type: "insert", text: "bbb", sourceStart: -1, sourceEnd: -1, targetStart: 0, targetEnd: 3 },
 		]);
 	});
 
 	it("handles empty source", () => {
-		const result = diffWords("", "hello");
-		expect(result).toEqual([{ type: "insert", text: "hello" }]);
+		const result = diffWordsFull("", "hello");
+		expect(result).toEqual([
+			{ type: "insert", text: "hello", sourceStart: -1, sourceEnd: -1, targetStart: 0, targetEnd: 5 },
+		]);
 	});
 
 	it("handles empty target", () => {
-		const result = diffWords("hello", "");
-		expect(result).toEqual([{ type: "delete", text: "hello" }]);
+		const result = diffWordsFull("hello", "");
+		expect(result).toEqual([
+			{ type: "delete", text: "hello", sourceStart: 0, sourceEnd: 5, targetStart: -1, targetEnd: -1 },
+		]);
 	});
 
 	it("handles both empty", () => {
-		const result = diffWords("", "");
+		const result = diffWordsFull("", "");
 		expect(result).toEqual([]);
 	});
 
 	it("splits on whitespace and punctuation", () => {
-		const result = diffWords("a, b", "a; b");
+		const result = diffWordsFull("a, b", "a; b");
 		const types = result.map((w) => w.type);
 		expect(types).toContain("equal");
 		expect(types).toContain("delete");
 		expect(types).toContain("insert");
+	});
+
+	it("tracks source and target positions", () => {
+		const result = diffWordsFull("hello world", "hello earth");
+		const equal = result.filter((w) => w.type === "equal");
+		expect(equal.length).toBeGreaterThan(0);
+		for (const w of equal) {
+			expect(w.sourceStart).toBeGreaterThanOrEqual(0);
+			expect(w.sourceEnd).toBeGreaterThan(w.sourceStart);
+			expect(w.targetStart).toBeGreaterThanOrEqual(0);
+			expect(w.targetEnd).toBeGreaterThan(w.targetStart);
+		}
+	});
+
+	it("handles repeated words correctly", () => {
+		const result = diffWordsFull("the the the", "the the the");
+		expect(result.every((w) => w.type === "equal")).toBe(true);
+	});
+
+	it("handles leading and trailing whitespace", () => {
+		const result = diffWordsFull(" hello ", "hello");
+		expect(result.some((w) => w.type === "delete")).toBe(true);
+	});
+
+	it("handles words separated by multiple whitespace chars", () => {
+		const result = diffWordsFull("hello  world", "hello world");
+		expect(result.some((w) => w.type === "delete")).toBe(true);
+		expect(result.some((w) => w.type === "insert")).toBe(true);
 	});
 });

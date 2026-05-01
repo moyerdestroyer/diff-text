@@ -1,10 +1,9 @@
 export type EditType = "equal" | "insert" | "delete";
 
-export interface DiffLine {
-	type: EditType;
-	line: string;
-	sourceLineIndex?: number;
-	targetLineIndex?: number;
+interface WordPos {
+	text: string;
+	start: number;
+	end: number;
 }
 
 export interface WordEdit {
@@ -17,87 +16,6 @@ export interface WordDiff extends WordEdit {
 	sourceEnd: number;
 	targetStart: number;
 	targetEnd: number;
-}
-
-interface WordPos {
-	text: string;
-	start: number;
-	end: number;
-}
-
-export function diffLines(
-	sourceLines: string[],
-	targetLines: string[],
-): DiffLine[] {
-	const trace = myersDiff(sourceLines, targetLines);
-	const edits = backtrack(trace, sourceLines, targetLines);
-
-	const result: DiffLine[] = [];
-	let si = 0;
-	let ti = 0;
-
-	for (const edit of edits) {
-		if (edit === "equal") {
-			result.push({
-				type: "equal",
-				line: sourceLines[si],
-				sourceLineIndex: si,
-				targetLineIndex: ti,
-			});
-			si++;
-			ti++;
-		} else if (edit === "delete") {
-			result.push({
-				type: "delete",
-				line: sourceLines[si],
-				sourceLineIndex: si,
-			});
-			si++;
-		} else {
-			result.push({
-				type: "insert",
-				line: targetLines[ti],
-				targetLineIndex: ti,
-			});
-			ti++;
-		}
-	}
-
-	return result;
-}
-
-export function diffWords(sourceLine: string, targetLine: string): WordEdit[] {
-	const sourceWords = splitWords(sourceLine);
-	const targetWords = splitWords(targetLine);
-
-	if (sourceWords.length === 0 && targetWords.length === 0) return [];
-	if (sourceWords.length === 0)
-		return targetWords.map((w) => ({ type: "insert" as EditType, text: w }));
-	if (targetWords.length === 0)
-		return sourceWords.map((w) => ({ type: "delete" as EditType, text: w }));
-
-	const trace = myersDiff(sourceWords, targetWords);
-	const edits = backtrack(trace, sourceWords, targetWords);
-
-	const result: WordEdit[] = [];
-	let si = 0;
-	let ti = 0;
-
-	for (const edit of edits) {
-		if (edit === "equal") {
-			result.push({ type: "equal", text: sourceWords[si] });
-			si++;
-			ti++;
-		} else if (edit === "delete") {
-			result.push({ type: "delete", text: sourceWords[si] });
-			si++;
-		} else {
-			result.push({ type: "insert", text: targetWords[ti] });
-			ti++;
-		}
-	}
-
-	return result;
 }
 
 export function diffWordsFull(
@@ -178,26 +96,6 @@ function splitWordsWithPositions(text: string): WordPos[] {
 		words.push({ text: text.slice(i, j), start: i, end: j });
 		i = j;
 	}
-	return words;
-}
-
-function splitWords(text: string): string[] {
-	const words: string[] = [];
-	let current = "";
-	for (const ch of text) {
-		if (/\s/.test(ch)) {
-			if (current) words.push(current);
-			words.push(ch);
-			current = "";
-		} else if (/\p{P}/u.test(ch)) {
-			if (current) words.push(current);
-			words.push(ch);
-			current = "";
-		} else {
-			current += ch;
-		}
-	}
-	if (current) words.push(current);
 	return words;
 }
 

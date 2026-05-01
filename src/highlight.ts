@@ -20,6 +20,11 @@ export interface HighlightOptions {
 	addedTag?: string;
 	/** CSS class name for added regions (target-side). Defaults to `"diff-added"`. */
 	addedClass?: string;
+	/**
+	 * When `true`, whitespace-only deletions and insertions are highlighted.
+	 * When `false` (default), whitespace-only diffs are silently ignored.
+	 */
+	showWhitespaceDiffs?: boolean;
 }
 
 /**
@@ -52,7 +57,6 @@ export interface HighlightResult {
 }
 
 export function highlightSource(
-	_sourceHtml: string,
 	tokens: Token[],
 	mapping: TextMapping,
 	wordDiffs: WordDiff[],
@@ -68,7 +72,10 @@ export function highlightSource(
 	const unmatchedOpen = `<${unmatchedTag} class="${unmatchedClass}">`;
 	const unmatchedClose = `</${unmatchedTag}>`;
 
-	const charRanges = buildSourceCharRanges(wordDiffs);
+	const charRanges = buildSourceCharRanges(
+		wordDiffs,
+		options.showWhitespaceDiffs,
+	);
 
 	return highlightChars(
 		tokens,
@@ -82,7 +89,6 @@ export function highlightSource(
 }
 
 export function highlightTarget(
-	_targetText: string,
 	targetText: string,
 	wordDiffs: WordDiff[],
 	options: HighlightOptions = {},
@@ -97,7 +103,7 @@ export function highlightTarget(
 	const addedOpen = `<${addedTag} class="${addedClass}">`;
 	const addedClose = `</${addedTag}>`;
 
-	const ranges = buildTargetCharRanges(wordDiffs);
+	const ranges = buildTargetCharRanges(wordDiffs, options.showWhitespaceDiffs);
 	return highlightPlainText(
 		targetText,
 		ranges,
@@ -110,12 +116,14 @@ export function highlightTarget(
 
 function buildSourceCharRanges(
 	wordDiffs: WordDiff[],
+	showWhitespaceDiffs?: boolean,
 ): Map<number, "matched" | "unmatched"> {
 	const ranges = new Map<number, "matched" | "unmatched">();
 
 	for (const wd of wordDiffs) {
 		if (wd.sourceStart < 0 || wd.sourceEnd <= wd.sourceStart) continue;
-		if (/^\s+$/.test(wd.text) && wd.type === "delete") continue;
+		if (!showWhitespaceDiffs && /^\s+$/.test(wd.text) && wd.type === "delete")
+			continue;
 
 		const type = wd.type === "equal" ? "matched" : "unmatched";
 		for (let c = wd.sourceStart; c < wd.sourceEnd; c++) {
@@ -128,6 +136,7 @@ function buildSourceCharRanges(
 
 function buildTargetCharRanges(
 	wordDiffs: WordDiff[],
+	showWhitespaceDiffs?: boolean,
 ): Array<{ start: number; end: number; type: "matched" | "added" }> {
 	const ranges: Array<{
 		start: number;
@@ -137,7 +146,8 @@ function buildTargetCharRanges(
 
 	for (const wd of wordDiffs) {
 		if (wd.targetStart < 0 || wd.targetEnd <= wd.targetStart) continue;
-		if (/^\s+$/.test(wd.text) && wd.type === "insert") continue;
+		if (!showWhitespaceDiffs && /^\s+$/.test(wd.text) && wd.type === "insert")
+			continue;
 
 		ranges.push({
 			start: wd.targetStart,
@@ -149,13 +159,13 @@ function buildTargetCharRanges(
 	return ranges;
 }
 
-function highlightPlainText(
+export function highlightPlainText(
 	text: string,
-	ranges: Array<{ start: number; end: number; type: "matched" | "added" }>,
+	ranges: Array<{ start: number; end: number; type: string }>,
 	matchedOpen: string,
 	matchedClose: string,
-	addedOpen: string,
-	addedClose: string,
+	otherOpen: string,
+	otherClose: string,
 ): string {
 	if (ranges.length === 0) return escapeHtml(text);
 
@@ -167,8 +177,8 @@ function highlightPlainText(
 		if (range.start > pos) {
 			parts.push(escapeHtml(text.slice(pos, range.start)));
 		}
-		const open = range.type === "matched" ? matchedOpen : addedOpen;
-		const close = range.type === "matched" ? matchedClose : addedClose;
+		const open = range.type === "matched" ? matchedOpen : otherOpen;
+		const close = range.type === "matched" ? matchedClose : otherClose;
 		parts.push(open + escapeHtml(text.slice(range.start, range.end)) + close);
 		pos = range.end;
 	}
@@ -179,7 +189,7 @@ function highlightPlainText(
 	return parts.join("");
 }
 
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
 	return text
 		.replace(/&/g, "&amp;")
 		.replace(/</g, "&lt;")

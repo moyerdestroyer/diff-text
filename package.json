@@ -1,6 +1,6 @@
 {
 	"name": "text-visual-diff",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Compare HTML source against plain text and highlight the differences",
 	"type": "module",
 	"main": "./dist/text-visual-diff.cjs",
@@ -98,7 +98,11 @@
 	"devDependencies": {
 		"@biomejs/biome": "^2.4.12",
 		"@hotwired/stimulus": "^3.2.2",
+		"@testing-library/react": "^16.3.2",
 		"@types/react": "^19.2.14",
+		"jsdom": "^29.1.1",
+		"react": "^19.2.5",
+		"react-dom": "^19.2.5",
 		"typedoc": "^0.28.19",
 		"typedoc-plugin-markdown": "^4.11.0",
 		"typescript": "^6.0.2",
