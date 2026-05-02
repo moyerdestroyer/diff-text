@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffText } from "../src/index";
+import { diffPlainText, diffText } from "../src/index";
 
 describe("diffText (integration)", () => {
 	it("highlights all text when source matches target exactly", () => {
@@ -203,5 +203,199 @@ describe("diffText (integration)", () => {
 		expect(result.highlightedTarget).toContain("diff-matched");
 		expect(result.highlightedTarget).toContain("diff-added");
 		expect(result.highlightedTarget).toContain("earth");
+	});
+
+	it("throws TypeError when sourceHtml is not a string", () => {
+		expect(() => diffText(undefined as unknown as string, "text")).toThrow(
+			TypeError,
+		);
+		expect(() => diffText(null as unknown as string, "text")).toThrow(
+			TypeError,
+		);
+	});
+
+	it("throws TypeError when targetText is not a string", () => {
+		expect(() => diffText("<p>text</p>", undefined as unknown as string)).toThrow(
+			TypeError,
+		);
+		expect(() => diffText("<p>text</p>", null as unknown as string)).toThrow(
+			TypeError,
+		);
+	});
+
+	it("hides whitespace diffs by default", () => {
+		const result = diffText("<p>  hello  </p>", "hello");
+		expect(result.highlightedSource).not.toContain("diff-unmatched");
+	});
+
+	it("shows whitespace diffs when showWhitespaceDiffs is enabled", () => {
+		const result = diffText("<p>  hello  </p>", "hello", {
+			showWhitespaceDiffs: true,
+		});
+		expect(result.highlightedSource).toContain("diff-unmatched");
+	});
+
+	it("shows whitespace inserts when showWhitespaceDiffs is enabled", () => {
+		const result = diffText("<p>hello</p>", "  hello  ", {
+			showWhitespaceDiffs: true,
+		});
+		expect(result.highlightedTarget).toContain("diff-added");
+	});
+
+	it("returns similarity of 1 for exact match", () => {
+		const result = diffText("<p>hello world</p>", "hello world");
+		expect(result.similarity).toBeCloseTo(1, 5);
+	});
+
+	it("returns similarity less than 1 for partial match", () => {
+		const result = diffText("<p>hello world</p>", "hello earth");
+		expect(result.similarity).toBeGreaterThan(0);
+		expect(result.similarity).toBeLessThan(1);
+	});
+
+	it("returns similarity of 0 for completely different text", () => {
+		const result = diffText("<p>aaa</p>", "bbb");
+		expect(result.similarity).toBe(0);
+	});
+
+	it("returns similarity of 1 for both empty", () => {
+		const result = diffText("<p></p>", "");
+		expect(result.similarity).toBe(1);
+	});
+
+	it("decodes HTML entities for diffing", () => {
+		const result = diffText("<p>Tom &amp; Jerry</p>", "Tom & Jerry");
+		expect(result.extractedText).toBe("Tom & Jerry");
+		expect(result.highlightedSource).toContain("diff-matched");
+		expect(result.highlightedSource).toContain("&amp;");
+		expect(result.highlightedSource).not.toContain(
+			'<mark class="diff-matched"></mark>',
+		);
+	});
+
+	it("decodes numeric HTML entities", () => {
+		const result = diffText("<p>It&#39;s great</p>", "It's great");
+		expect(result.extractedText).toBe("It's great");
+		expect(result.highlightedSource).toContain("diff-matched");
+	});
+
+	it("does not produce empty mark tags after structural tags", () => {
+		const result = diffText("<p>hello</p>", "hello");
+		expect(result.highlightedSource).not.toContain(
+			'<mark class="diff-matched"></mark>',
+		);
+	});
+
+	it("escapes CDATA angle brackets in output", () => {
+		const result = diffText(
+			"<root><![CDATA[a < b > c]]></root>",
+			"a < b > c",
+		);
+		expect(result.highlightedSource).toContain("&lt;");
+		expect(result.highlightedSource).toContain("&gt;");
+		expect(result.highlightedSource).not.toContain("<mark></mark>");
+	});
+});
+
+describe("diffPlainText", () => {
+	it("highlights matched and unmatched in source", () => {
+		const result = diffPlainText("hello world", "hello earth");
+		expect(result.highlightedSource).toContain("diff-matched");
+		expect(result.highlightedSource).toContain("diff-unmatched");
+		expect(result.highlightedSource).toContain("hello");
+		expect(result.highlightedSource).toContain("world");
+	});
+
+	it("highlights matched and added in target", () => {
+		const result = diffPlainText("hello world", "hello earth");
+		expect(result.highlightedTarget).toContain("diff-matched");
+		expect(result.highlightedTarget).toContain("diff-added");
+		expect(result.highlightedTarget).toContain("earth");
+	});
+
+	it("returns extractedText as sourceText", () => {
+		const result = diffPlainText("source text", "target text");
+		expect(result.extractedText).toBe("source text");
+		expect(result.targetText).toBe("target text");
+	});
+
+	it("handles exact match", () => {
+		const result = diffPlainText("the same", "the same");
+		expect(result.similarity).toBeCloseTo(1, 5);
+		expect(result.highlightedSource).toContain("diff-matched");
+		expect(result.highlightedSource).toContain("the same");
+	});
+
+	it("handles completely different text", () => {
+		const result = diffPlainText("aaa", "bbb");
+		expect(result.similarity).toBe(0);
+		expect(result.highlightedSource).toContain("diff-unmatched");
+		expect(result.highlightedTarget).toContain("diff-added");
+	});
+
+	it("handles empty source", () => {
+		const result = diffPlainText("", "hello");
+		expect(result.highlightedSource).toBe("");
+		expect(result.highlightedTarget).toContain("diff-added");
+		expect(result.similarity).toBe(0);
+	});
+
+	it("handles empty target", () => {
+		const result = diffPlainText("hello", "");
+		expect(result.highlightedSource).toContain("diff-unmatched");
+		expect(result.highlightedTarget).toBe("");
+		expect(result.similarity).toBe(0);
+	});
+
+	it("handles both empty", () => {
+		const result = diffPlainText("", "");
+		expect(result.similarity).toBe(1);
+		expect(result.highlightedSource).toBe("");
+		expect(result.highlightedTarget).toBe("");
+	});
+
+	it("respects custom highlight options", () => {
+		const result = diffPlainText("keep remove", "keep", {
+			matchedTag: "span",
+			matchedClass: "green",
+			unmatchedTag: "em",
+			unmatchedClass: "red",
+		});
+		expect(result.highlightedSource).toContain('<span class="green">');
+		expect(result.highlightedSource).toContain('<em class="red">');
+	});
+
+	it("hides whitespace diffs by default", () => {
+		const result = diffPlainText("  hello  ", "hello");
+		expect(result.highlightedSource).not.toContain("diff-unmatched");
+	});
+
+	it("shows whitespace diffs when enabled", () => {
+		const result = diffPlainText("  hello  ", "hello", {
+			showWhitespaceDiffs: true,
+		});
+		expect(result.highlightedSource).toContain("diff-unmatched");
+	});
+
+	it("builds segments for plain text", () => {
+		const result = diffPlainText("hello world", "hello earth");
+		expect(result.segments.length).toBeGreaterThan(0);
+		const matched = result.segments.filter((s) => s.type === "matched");
+		expect(matched.length).toBeGreaterThan(0);
+		expect(matched.some((s) => s.text.includes("hello"))).toBe(true);
+	});
+
+	it("throws TypeError for non-string inputs", () => {
+		expect(() =>
+			diffPlainText(undefined as unknown as string, "text"),
+		).toThrow(TypeError);
+		expect(() =>
+			diffPlainText("text", null as unknown as string),
+		).toThrow(TypeError);
+	});
+
+	it("returns correct similarity for partial match", () => {
+		const result = diffPlainText("abc def", "abc xyz");
+		expect(result.similarity).toBeCloseTo(0.57, 1);
 	});
 });

@@ -14,7 +14,7 @@ describe("highlightSource", () => {
 	it("wraps matched text in matched tags", () => {
 		const html = "<p>Hello</p>";
 		const { tokens, mapping, wordDiffs } = setup(html, "Hello");
-		const result = highlightSource(html, tokens, mapping, wordDiffs);
+		const result = highlightSource(tokens, mapping, wordDiffs);
 		expect(result.highlightedSource).toContain('<mark class="diff-matched">');
 		expect(result.highlightedSource).toContain("</mark>");
 		expect(result.highlightedSource).toContain("Hello");
@@ -23,7 +23,7 @@ describe("highlightSource", () => {
 	it("wraps unmatched text in unmatched tags", () => {
 		const html = "<p>Hello world</p>";
 		const { tokens, mapping, wordDiffs } = setup(html, "different");
-		const result = highlightSource(html, tokens, mapping, wordDiffs);
+		const result = highlightSource(tokens, mapping, wordDiffs);
 		expect(result.highlightedSource).toContain(
 			'<mark class="diff-unmatched">',
 		);
@@ -32,7 +32,7 @@ describe("highlightSource", () => {
 	it("preserves HTML tags as escaped text in output", () => {
 		const html = "<p>Hello <b>world</b></p>";
 		const { tokens, mapping, wordDiffs } = setup(html, "Hello world");
-		const result = highlightSource(html, tokens, mapping, wordDiffs);
+		const result = highlightSource(tokens, mapping, wordDiffs);
 		expect(result.highlightedSource).toContain("&lt;p&gt;");
 		expect(result.highlightedSource).toContain("&lt;b&gt;");
 		expect(result.highlightedSource).toContain("&lt;/b&gt;");
@@ -42,7 +42,7 @@ describe("highlightSource", () => {
 	it("handles mixed matched and unmatched content", () => {
 		const html = "<p>keep\ndelete</p>";
 		const { tokens, mapping, wordDiffs } = setup(html, "keep");
-		const result = highlightSource(html, tokens, mapping, wordDiffs);
+		const result = highlightSource(tokens, mapping, wordDiffs);
 		expect(result.highlightedSource).toContain("diff-matched");
 		expect(result.highlightedSource).toContain("diff-unmatched");
 	});
@@ -50,7 +50,7 @@ describe("highlightSource", () => {
 	it("uses custom tags and classes", () => {
 		const html = "<p>Hello</p>";
 		const { tokens, mapping, wordDiffs } = setup(html, "Hello");
-		const result = highlightSource(html, tokens, mapping, wordDiffs, {
+		const result = highlightSource(tokens, mapping, wordDiffs, {
 			matchedTag: "span",
 			matchedClass: "green",
 		});
@@ -65,14 +65,14 @@ describe("highlightSource", () => {
 			const mapping = buildTextMapping(tokens);
 			return { tokens, mapping };
 		})();
-		const result = highlightSource(html, tokens, mapping, []);
+		const result = highlightSource(tokens, mapping, []);
 		expect(result.highlightedSource).toBe("&lt;p&gt;Hello&lt;/p&gt;");
 	});
 
 	it("closes and reopens highlights across structural tags", () => {
 		const html = "<p>Hello <b>world</b></p>";
 		const { tokens, mapping, wordDiffs } = setup(html, "Hello world");
-		const result = highlightSource(html, tokens, mapping, wordDiffs);
+		const result = highlightSource(tokens, mapping, wordDiffs);
 		expect(result.highlightedSource).not.toMatch(
 			/<mark[^>]*>[^<]*&lt;b&gt;[^<]*<\/mark>/,
 		);

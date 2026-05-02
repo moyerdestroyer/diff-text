@@ -2,7 +2,9 @@
 	"$schema": "https://typedoc.org/schema.json",
 	"entryPoints": ["src/index.ts", "src/react.ts", "src/stimulus.ts"],
 	"out": "docs",
-	"plugin": [],
-	"theme": "default",
-	"readme": "none"
+	"plugin": ["typedoc-material-theme"],
+	"themeColor": "#6366f1",
+	"customCss": "docs-style.css",
+	"favicon": "docs-favicon.svg",
+	"readme": "README.md"
 }
