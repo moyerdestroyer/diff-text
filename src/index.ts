@@ -67,7 +67,7 @@ export interface DiffTextResult {
  * // result.highlightedTarget – target text with <mark> tags
  * // result.extractedText     – "Hello world"
  * // result.segments           – structured diff info
- * // result.similarity         – 0.8 (2/3 words match)
+ * // result.similarity         – 0.55 (6/11 chars match)
  * ```
  */
 export function diffText(
@@ -138,7 +138,7 @@ export function diffText(
  *
  * // result.highlightedSource – "The quick <mark class="diff-unmatched">brown</mark> fox"
  * // result.highlightedTarget – "The quick <mark class="diff-added">red</mark> fox"
- * // result.similarity         – 0.86
+ * // result.similarity         – 0.78 (14/18 chars match)
  * ```
  */
 export function diffPlainText(

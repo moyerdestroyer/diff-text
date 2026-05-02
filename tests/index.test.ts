@@ -262,6 +262,39 @@ describe("diffText (integration)", () => {
 		const result = diffText("<p></p>", "");
 		expect(result.similarity).toBe(1);
 	});
+
+	it("decodes HTML entities for diffing", () => {
+		const result = diffText("<p>Tom &amp; Jerry</p>", "Tom & Jerry");
+		expect(result.extractedText).toBe("Tom & Jerry");
+		expect(result.highlightedSource).toContain("diff-matched");
+		expect(result.highlightedSource).toContain("&amp;");
+		expect(result.highlightedSource).not.toContain(
+			'<mark class="diff-matched"></mark>',
+		);
+	});
+
+	it("decodes numeric HTML entities", () => {
+		const result = diffText("<p>It&#39;s great</p>", "It's great");
+		expect(result.extractedText).toBe("It's great");
+		expect(result.highlightedSource).toContain("diff-matched");
+	});
+
+	it("does not produce empty mark tags after structural tags", () => {
+		const result = diffText("<p>hello</p>", "hello");
+		expect(result.highlightedSource).not.toContain(
+			'<mark class="diff-matched"></mark>',
+		);
+	});
+
+	it("escapes CDATA angle brackets in output", () => {
+		const result = diffText(
+			"<root><![CDATA[a < b > c]]></root>",
+			"a < b > c",
+		);
+		expect(result.highlightedSource).toContain("&lt;");
+		expect(result.highlightedSource).toContain("&gt;");
+		expect(result.highlightedSource).not.toContain("<mark></mark>");
+	});
 });
 
 describe("diffPlainText", () => {

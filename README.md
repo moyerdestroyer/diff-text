@@ -2,7 +2,7 @@
 
 Compare HTML source against plain text and highlight the differences.
 
-`text-visual-diff` extracts visible text from an HTML string, diffs it word-by-word against a target plain-text string, and returns highlighted HTML for both sides — ready to drop into a browser, or consume as structured data.
+`text-visual-diff` extracts visible text from an HTML string (decoding entities along the way), diffs it word-by-word against a target plain-text string, and returns highlighted HTML for both sides — ready to drop into a browser, or consume as structured data.
 
 ## Install
 
@@ -38,21 +38,26 @@ console.log(result.segments);
 
 ## API
 
-### `diffText(sourceHtml, targetText, options?)`
+### diffText(sourceHtml, targetText, options?)
 
-Main entry point. Strips tags from `sourceHtml`, diffs the extracted text against `targetText`, and returns a `DiffTextResult`.
+Main entry point. Strips tags from `sourceHtml`, decodes HTML entities, diffs the extracted text against `targetText`, and returns a `DiffTextResult`.
 
-### `DiffTextResult`
+### diffPlainText(sourceText, targetText, options?)
+
+Compare two plain-text strings and highlight the differences. Unlike `diffText`, no HTML tags are stripped and no entities are decoded — both inputs are treated as literal plain text.
+
+### DiffTextResult
 
 | Field               | Type                | Description                                                        |
 | ------------------- | ------------------- | ------------------------------------------------------------------ |
 | `highlightedSource` | `string`            | Source HTML with highlight tags wrapped around matched/unmatched text |
 | `highlightedTarget` | `string`            | Target plain text with highlight tags wrapped around matched/added text |
-| `extractedText`     | `string`            | Plain text extracted from the source HTML                           |
+| `extractedText`     | `string`            | Plain text extracted from the source HTML (entities decoded)        |
 | `targetText`        | `string`            | The `targetText` argument, included for convenience                 |
 | `segments`          | `HighlightSegment[]`| Structured segments describing each highlighted region in the source |
+| `similarity`        | `number`            | Dice similarity coefficient between 0 and 1                         |
 
-### `HighlightOptions`
+### HighlightOptions
 
 All options default to `"mark"` for tags and `"diff-matched"` / `"diff-unmatched"` / `"diff-added"` for classes.
 
@@ -64,8 +69,9 @@ All options default to `"mark"` for tags and `"diff-matched"` / `"diff-unmatched
 | `unmatchedClass` | `"diff-unmatched"` | CSS class for unmatched regions     |
 | `addedTag`       | `"mark"`           | HTML tag for added (target-only) regions |
 | `addedClass`     | `"diff-added"`     | CSS class for added regions         |
+| `showWhitespaceDiffs` | `false`         | When `true`, highlights whitespace-only differences                 |
 
-### `HighlightSegment`
+### HighlightSegment
 
 | Field         | Type                              | Description                                                      |
 | ------------- | --------------------------------- | ---------------------------------------------------------------- |

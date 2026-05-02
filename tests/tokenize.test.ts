@@ -14,6 +14,19 @@ describe("tokenize", () => {
 			raw: "Hello world",
 			offset: 0,
 			textContent: "Hello world",
+			charRanges: [
+				{ rawStart: 0, rawEnd: 1 },
+				{ rawStart: 1, rawEnd: 2 },
+				{ rawStart: 2, rawEnd: 3 },
+				{ rawStart: 3, rawEnd: 4 },
+				{ rawStart: 4, rawEnd: 5 },
+				{ rawStart: 5, rawEnd: 6 },
+				{ rawStart: 6, rawEnd: 7 },
+				{ rawStart: 7, rawEnd: 8 },
+				{ rawStart: 8, rawEnd: 9 },
+				{ rawStart: 9, rawEnd: 10 },
+				{ rawStart: 10, rawEnd: 11 },
+			],
 		});
 	});
 
@@ -26,6 +39,13 @@ describe("tokenize", () => {
 			raw: "Hello",
 			offset: 3,
 			textContent: "Hello",
+			charRanges: [
+				{ rawStart: 0, rawEnd: 1 },
+				{ rawStart: 1, rawEnd: 2 },
+				{ rawStart: 2, rawEnd: 3 },
+				{ rawStart: 3, rawEnd: 4 },
+				{ rawStart: 4, rawEnd: 5 },
+			],
 		});
 		expect(tokens[2]).toEqual({ type: "tag", raw: "</p>", offset: 8 });
 	});
@@ -101,6 +121,17 @@ describe("tokenize", () => {
 			raw: "<![CDATA[some text]]>",
 			offset: 6,
 			textContent: "some text",
+			charRanges: [
+				{ rawStart: 9, rawEnd: 10 },
+				{ rawStart: 10, rawEnd: 11 },
+				{ rawStart: 11, rawEnd: 12 },
+				{ rawStart: 12, rawEnd: 13 },
+				{ rawStart: 13, rawEnd: 14 },
+				{ rawStart: 14, rawEnd: 15 },
+				{ rawStart: 15, rawEnd: 16 },
+				{ rawStart: 16, rawEnd: 17 },
+				{ rawStart: 17, rawEnd: 18 },
+			],
 		});
 		expect(tokens[2]).toEqual({
 			type: "tag",
@@ -118,6 +149,39 @@ describe("tokenize", () => {
 		const tokens = tokenize("<root><![CDATA[a < b > c]]></root>");
 		expect(tokens).toHaveLength(3);
 		expect(tokens[1].textContent).toBe("a < b > c");
+	});
+
+	it("decodes named HTML entities", () => {
+		const tokens = tokenize("<p>Tom &amp; Jerry</p>");
+		expect(tokens[1].textContent).toBe("Tom & Jerry");
+		expect(tokens[1].charRanges).toEqual([
+			{ rawStart: 0, rawEnd: 1 },
+			{ rawStart: 1, rawEnd: 2 },
+			{ rawStart: 2, rawEnd: 3 },
+			{ rawStart: 3, rawEnd: 4 },
+			{ rawStart: 4, rawEnd: 9 },
+			{ rawStart: 9, rawEnd: 10 },
+			{ rawStart: 10, rawEnd: 11 },
+			{ rawStart: 11, rawEnd: 12 },
+			{ rawStart: 12, rawEnd: 13 },
+			{ rawStart: 13, rawEnd: 14 },
+			{ rawStart: 14, rawEnd: 15 },
+		]);
+	});
+
+	it("decodes numeric HTML entities", () => {
+		const tokens = tokenize("<p>&#39;hello&#39;</p>");
+		expect(tokens[1].textContent).toBe("'hello'");
+	});
+
+	it("decodes hexadecimal HTML entities", () => {
+		const tokens = tokenize("<p>&#x27;hello&#X27;</p>");
+		expect(tokens[1].textContent).toBe("'hello'");
+	});
+
+	it("leaves unknown entities as literal text", () => {
+		const tokens = tokenize("<p>&unknown;</p>");
+		expect(tokens[1].textContent).toBe("&unknown;");
 	});
 });
 
